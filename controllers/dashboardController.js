@@ -97,6 +97,26 @@ exports.getAdminStats = async (req, res) => {
   }
 };
 
+exports.getOverdueStudents = async (req, res) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT u.id, u.name, u.email,
+        t.id as task_id, t.title as task_title, t.due_date, t.status, t.priority,
+        p.name as project_name, p.id as project_id
+      FROM tasks t
+      JOIN projects p ON t.project_id = p.id
+      JOIN users u ON t.assigned_to = u.id
+      WHERE t.status != 'completed'
+        AND t.due_date < CURRENT_DATE
+        AND t.assigned_to IS NOT NULL
+      ORDER BY u.name, t.due_date ASC`
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 exports.updateUserRole = async (req, res) => {
   try {
     const { id } = req.params;

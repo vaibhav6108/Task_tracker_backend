@@ -22,7 +22,8 @@ exports.getAll = async (req, res) => {
     const { rows } = await db.query(
       `SELECT p.*, u.name as creator_name,
       (SELECT COUNT(*) FROM project_members WHERE project_id = p.id) as member_count,
-      (SELECT COUNT(*) FROM tasks WHERE project_id = p.id) as task_count
+      (SELECT COUNT(*) FROM tasks WHERE project_id = p.id) as task_count,
+      (SELECT COUNT(*) FROM tasks WHERE project_id = p.id AND status = 'completed') as completed_task_count
       FROM projects p
       JOIN users u ON p.created_by = u.id
       JOIN project_members pm ON p.id = pm.project_id

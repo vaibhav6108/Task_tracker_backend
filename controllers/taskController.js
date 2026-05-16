@@ -56,6 +56,25 @@ exports.update = async (req, res) => {
   }
 };
 
+exports.getAllWithDueDates = async (req, res) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT t.*, p.name as project_name, u.name as assigned_to_name
+      FROM tasks t
+      JOIN projects p ON t.project_id = p.id
+      JOIN project_members pm ON p.id = pm.project_id
+      LEFT JOIN users u ON t.assigned_to = u.id
+      WHERE pm.user_id = $1
+        AND t.due_date IS NOT NULL
+      ORDER BY t.due_date ASC`,
+      [req.user.id]
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 exports.remove = async (req, res) => {
   try {
     const { id } = req.params;
